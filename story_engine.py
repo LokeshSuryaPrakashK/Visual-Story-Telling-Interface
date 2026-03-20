@@ -118,8 +118,8 @@ def _llm(system: str, user: str, max_tokens: int = 512) -> str:
     #              or getattr(message, "reasoning", None)
     
     # Clean up any remaining reasoning artifacts
-    # Replace the old two-liner regex cleanup with:
-    content = _strip_reasoning(content)
+    content = re.sub(r'^(okay|sure|alright|let me|i need to|first|so,)[^\n]*\n+', '', content, flags=re.IGNORECASE)
+    content = re.sub(r'\n+(i hope|let me know|feel free|if you)[^\n]*$', '', content, flags=re.IGNORECASE)
     return content.strip()
 
 
