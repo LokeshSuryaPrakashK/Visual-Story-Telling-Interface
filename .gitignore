@@ -1,0 +1,6 @@
+# SimhaCLI config (contains API keys, do not commit)
+.simhacli/
+
+dataset/
+
+myenv/

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Your Story — Visual Storyteller</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0c0b0a;--paper:#f2ede4;--dim:#b0a898;
+  --accent:#d4500f;--q:#7c5cbf;--border:#1e1c1a;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+body{background:var(--ink);color:var(--paper);font-family:var(--mono)}
+
+nav{padding:1.5rem 3.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--serif);font-size:1.3rem;font-weight:600}
+.brand i{color:var(--accent);font-style:italic}
+.back{font-size:.68rem;color:var(--dim);text-decoration:none;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--border);padding:.35rem .9rem;border-radius:3px;transition:color .2s,border-color .2s}
+.back:hover{color:var(--paper);border-color:#3a3830}
+
+.page{max-width:1080px;margin:0 auto;padding:3rem 3.5rem}
+
+.stitle{font-family:var(--serif);font-size:3rem;font-weight:400;line-height:1.1;margin-bottom:.4rem;animation:fu .5s ease both}
+.stitle i{color:var(--accent)}
+.smeta{font-size:.65rem;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2.5rem;animation:fu .5s .08s ease both}
+
+/* method badge */
+.mbadge{display:inline-flex;align-items:center;gap:.5rem;font-size:.65rem;padding:.3rem .8rem;border-radius:4px;border:1px solid #3a2860;color:#AFA9EC;background:rgba(124,92,191,.08)}
+.mbadge.classical{border-color:#3a3830;color:var(--dim);background:transparent}
+
+/* image strip */
+.strip{display:grid;gap:10px;margin-bottom:2.5rem;animation:fu .5s .12s ease both}
+.sc{display:flex;flex-direction:column;gap:0}
+.sc-img{aspect-ratio:4/3;overflow:hidden;border-radius:3px;position:relative}
+.sc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.sc:hover .sc-img img{transform:scale(1.04)}
+.sc-num{font-size:.6rem;color:var(--accent);letter-spacing:.1em;margin:.55rem 0 .2rem}
+.sc-cap{font-size:.7rem;color:var(--dim);line-height:1.6}
+
+/* dividers */
+.div{display:flex;align-items:center;gap:1.2rem;margin:2rem 0}
+.dl{flex:1;height:1px;background:var(--border)}
+.dt{font-size:.62rem;color:#3a3830;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+
+/* similarity heatmap */
+.heatmap-wrap{display:flex;flex-direction:column;align-items:center;gap:.8rem;margin-bottom:.5rem}
+.heatmap-title{font-size:.7rem;color:var(--dim);letter-spacing:.08em}
+#heatmap{border-radius:4px;display:block}
+
+/* descriptions */
+.descs{display:grid;gap:1.4rem;margin-bottom:.5rem;animation:fu .5s .28s ease both}
+.dc{border-left:2px solid var(--border);padding-left:1rem;transition:border-color .2s}
+.dc:hover{border-color:var(--accent)}
+.dc-n{font-size:.6rem;color:var(--accent);letter-spacing:.1em;margin-bottom:.3rem}
+.dc-t{font-size:.76rem;color:#9a9088;line-height:1.8}
+
+/* story */
+.story-body{font-family:var(--serif);font-size:1.1rem;line-height:2;color:#c0b8a8;max-width:70ch;animation:fu .5s .36s ease both}
+.story-body::first-letter{font-size:3.4rem;font-weight:600;float:left;line-height:.75;margin:.1em .08em 0 0;color:var(--accent)}
+
+/* timing */
+.timing{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:1rem}
+.tc{font-size:.62rem;color:#3a3830}
+.tc b{color:#5a5550}
+
+/* actions */
+.acts{display:flex;gap:.8rem;margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border);animation:fu .5s .44s ease both}
+.btn{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.65rem 1.3rem;border-radius:3px;cursor:pointer;transition:opacity .2s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;border:none}
+.btn-p{background:var(--accent);color:#fff}
+.btn-s{background:transparent;color:var(--dim);border:1px solid var(--border)}
+.btn:hover{opacity:.8}
+
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:720px){
+  .page{padding:2rem 1.5rem}
+  nav{padding:1.2rem 1.5rem}
+  .stitle{font-size:2rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">Visual <i>Storyteller</i></div>
+  <a href="/" class="back">← New story</a>
+</nav>
+
+<div class="page">
+  <h1 class="stitle" id="stitle">Loading...</h1>
+  <div class="smeta" id="smeta"></div>
+
+  <div class="strip" id="strip"></div>
+
+  <div class="div"><div class="dl"></div><div class="dt">Quantum similarity</div><div class="dl"></div></div>
+  <div class="heatmap-wrap">
+    <div class="heatmap-title" id="method-badge"></div>
+    <canvas id="heatmap"></canvas>
+    <div class="heatmap-title" id="order-label"></div>
+  </div>
+
+  <div class="div"><div class="dl"></div><div class="dt">Scene descriptions</div><div class="dl"></div></div>
+  <div class="descs" id="descs"></div>
+
+  <div class="div"><div class="dl"></div><div class="dt">The story</div><div class="dl"></div></div>
+  <div class="story-body" id="story"></div>
+
+  <div class="timing" id="timing"></div>
+
+  <div class="acts">
+    <a href="/" class="btn btn-p">
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+        <path d="M5.5 1v9M1 5.5h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      New story
+    </a>
+    <button class="btn btn-s" onclick="copyStory()">Copy story</button>
+    <button class="btn btn-s" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<script>
+// @ts-ignore
+const srv = {{ result | tojson | safe }};
+const ss  = sessionStorage.getItem('vsr');
+const D   = ss ? JSON.parse(ss) : srv;
+sessionStorage.removeItem('vsr');
+
+const N = D.image_count;
+
+// Title & meta
+document.getElementById('stitle').textContent = D.title || 'Your Story';
+document.getElementById('smeta').textContent  =
+  `${N} images · ${D.method} ordering · generated just now`;
+
+// Image strip
+const strip = document.getElementById('strip');
+strip.style.gridTemplateColumns = `repeat(${N},1fr)`;
+D.image_filenames.forEach((f,i)=>{
+  const d=document.createElement('div');
+  d.className='sc';
+  d.innerHTML=`<div class="sc-img"><img src="/static/uploads/${f}" loading="lazy"></div>
+    <div class="sc-num">Scene ${i+1}</div>
+    <div class="sc-cap">${esc(D.captions[i]||'')}</div>`;
+  strip.appendChild(d);
+});
+
+// Similarity heatmap (canvas)
+const mat = D.sim_matrix;
+const cv  = document.getElementById('heatmap');
+const sz  = 48;
+cv.width  = N * sz;
+cv.height = N * sz;
+const ctx = cv.getContext('2d');
+for(let i=0;i<N;i++){
+  for(let j=0;j<N;j++){
+    const v   = Math.max(0,Math.min(1,mat[i][j]));
+    // Map 0→dark purple, 1→bright teal
+    const r   = Math.round(12  + v*(93-12));
+    const g   = Math.round(11  + v*(158-11));
+    const b   = Math.round(100 + v*(165-100));
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillRect(j*sz,i*sz,sz,sz);
+    // Value label
+    ctx.fillStyle = v>0.5?'rgba(0,0,0,.7)':'rgba(255,255,255,.55)';
+    ctx.font      = '11px IBM Plex Mono,monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline='middle';
+    ctx.fillText(v.toFixed(2), j*sz+sz/2, i*sz+sz/2);
+  }
+}
+// Row/col labels
+ctx.fillStyle='rgba(242,237,228,.35)';
+ctx.font='9px IBM Plex Mono,monospace';
+ctx.textAlign='center';
+
+document.getElementById('method-badge').textContent =
+  D.method==='quantum'
+    ? 'Quantum SWAP-test fidelity matrix (PennyLane)'
+    : 'Classical cosine similarity matrix';
+
+document.getElementById('order-label').textContent =
+  'Narrative order: ' + D.order.map(i=>`Image ${i+1}`).join(' → ');
+
+// Descriptions
+const descs = document.getElementById('descs');
+descs.style.gridTemplateColumns = N<=2?'1fr 1fr':`repeat(${Math.min(N,3)},1fr)`;
+(D.descriptions||D.captions).forEach((t,i)=>{
+  const d=document.createElement('div');
+  d.className='dc';
+  d.innerHTML=`<div class="dc-n">Scene ${i+1}</div><div class="dc-t">${esc(t)}</div>`;
+  descs.appendChild(d);
+});
+
+// Story
+document.getElementById('story').textContent = D.story||'';
+
+// Timing
+if(D.timing){
+  const el=document.getElementById('timing');
+  const map={load:'Load',vit:'ViT',quantum:'Quantum',blip:'BLIP',gpt2:'GPT-2',total:'Total'};
+  Object.entries(D.timing).forEach(([k,v])=>{
+    const s=document.createElement('span');
+    s.className='tc';
+    s.innerHTML=`${map[k]||k}: <b>${v}s</b>`;
+    el.appendChild(s);
+  });
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function copyStory(){
+  navigator.clipboard.writeText(`${D.title}\n\n${D.story}`).then(()=>{
+    const b=event.target;b.textContent='Copied!';
+    setTimeout(()=>b.textContent='Copy story',2000);
+  });
+}
+</script>
+</body>
+</html>

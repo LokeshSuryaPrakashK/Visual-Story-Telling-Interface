@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Visual Storyteller</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0c0b0a;--paper:#f2ede4;--dim:#b0a898;
+  --accent:#d4500f;--q:#7c5cbf;
+  --border:#242220;--serif:'Cormorant Garamond',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+body{background:var(--ink);color:var(--paper);font-family:var(--mono);min-height:100vh;display:flex;flex-direction:column}
+
+/* header */
+nav{padding:1.8rem 3.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:var(--serif);font-size:1.5rem;font-weight:600;letter-spacing:-.02em}
+.brand i{color:var(--accent);font-style:italic}
+.nav-tag{font-size:.65rem;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+
+/* layout */
+.wrap{flex:1;display:grid;grid-template-columns:1fr 1fr;max-width:1080px;margin:0 auto;width:100%;padding:3.5rem}
+.left{padding-right:3.5rem;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:2rem}
+.right{padding-left:3.5rem;display:flex;flex-direction:column;gap:1.4rem}
+
+/* copy */
+h1{font-family:var(--serif);font-size:2.9rem;font-weight:400;line-height:1.12}
+h1 i{color:var(--accent)}
+.sub{font-size:.78rem;color:var(--dim);line-height:1.9;max-width:34ch}
+.steps{display:flex;flex-direction:column;gap:.7rem}
+.step{display:flex;gap:1rem;align-items:flex-start;font-size:.74rem;color:#5a5550}
+.sn{width:18px;height:18px;border:1px solid #333;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--accent);flex-shrink:0;margin-top:1px}
+
+/* pipeline badge */
+.pipe{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.65rem;margin-top:.5rem}
+.pipe span{padding:3px 9px;border-radius:4px;border:1px solid var(--border)}
+.pipe .vit{border-color:#185FA5;color:#85B7EB}
+.pipe .qnt{border-color:#534AB7;color:#AFA9EC}
+.pipe .blip{border-color:#0F6E56;color:#5DCAA5}
+.pipe .gpt{border-color:#854F0B;color:#EF9F27}
+
+/* dropzone */
+.dz{border:1px dashed #302e2c;border-radius:4px;padding:2.2rem;text-align:center;cursor:pointer;position:relative;transition:border-color .2s,background .2s}
+.dz:hover,.dz.over{border-color:var(--accent);background:rgba(212,80,15,.04)}
+.dz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-ico{opacity:.25;margin:0 auto .9rem;display:block}
+.dz-txt{font-size:.74rem;color:var(--dim);line-height:1.8}
+.dz-txt b{color:var(--paper);font-weight:400}
+
+/* previews */
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.pv{aspect-ratio:1;border-radius:3px;overflow:hidden;position:relative;background:#181614}
+.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pv .x{position:absolute;top:3px;right:3px;width:17px;height:17px;background:rgba(0,0,0,.72);border:none;border-radius:50%;cursor:pointer;color:#fff;font-size:10px;opacity:0;transition:opacity .15s;display:flex;align-items:center;justify-content:center}
+.pv:hover .x{opacity:1}
+.pv .n{position:absolute;bottom:3px;left:5px;font-size:9px;color:rgba(255,255,255,.5)}
+
+/* quantum toggle */
+.q-row{display:flex;align-items:center;justify-content:space-between;padding:.7rem .9rem;border:1px solid #1e1c1a;border-radius:4px}
+.q-label{font-size:.72rem;color:var(--dim)}
+.q-label b{color:var(--q);font-weight:400}
+.toggle{position:relative;width:34px;height:19px}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#242220;border-radius:10px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:13px;height:13px;left:3px;bottom:3px;background:#555;border-radius:50%;transition:.2s}
+input:checked+.slider{background:var(--q)}
+input:checked+.slider:before{transform:translateX(15px);background:#fff}
+
+/* counter dots */
+.cbar{display:flex;align-items:center;justify-content:space-between;font-size:.68rem;color:#3a3630}
+.dots{display:flex;gap:5px}
+.dot{width:6px;height:6px;border-radius:50%;background:#242220;transition:background .2s}
+.dot.on{background:var(--accent)}
+
+/* error */
+#err{display:none;font-size:.72rem;color:#e05040;padding:.5rem .8rem;border:1px solid rgba(224,80,64,.25);border-radius:3px}
+
+/* button */
+#btn{background:var(--accent);color:#fff;border:none;border-radius:3px;padding:.8rem 2rem;font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:opacity .2s,transform .15s;display:flex;align-items:center;justify-content:center;gap:.6rem}
+#btn:hover:not(:disabled){opacity:.85;transform:translateY(-1px)}
+#btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+
+/* progress */
+#prog{display:none;flex-direction:column;gap:.5rem}
+.plabel{font-size:.7rem;color:var(--dim);letter-spacing:.06em}
+.pbar{height:2px;background:#1e1c1a;border-radius:1px;overflow:hidden}
+.pfill{height:100%;background:var(--accent);width:0%;transition:width .4s ease;border-radius:1px}
+
+@media(max-width:720px){
+  .wrap{grid-template-columns:1fr;padding:2rem}
+  .left{border-right:none;border-bottom:1px solid var(--border);padding-right:0;padding-bottom:2rem}
+  .right{padding-left:0}
+  nav{padding:1.2rem 1.5rem}
+  h1{font-size:2rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">Visual <i>Storyteller</i></div>
+  <span class="nav-tag">ViT · Quantum · BLIP · GPT-2</span>
+</nav>
+
+<div class="wrap">
+  <div class="left">
+    <h1>Images become <i>stories</i></h1>
+    <p class="sub">Upload 2–4 photographs. The pipeline extracts features, orders them using quantum similarity, then weaves them into a narrative.</p>
+    <div class="pipe">
+      <span class="vit">ViT-B/16</span><span style="color:#333">→</span>
+      <span class="qnt">Quantum SWAP</span><span style="color:#333">→</span>
+      <span class="blip">BLIP</span><span style="color:#333">→</span>
+      <span class="gpt">GPT-2</span>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="sn">1</div><span>ViT-B/16 extracts a 768-dim CLS token per image</span></div>
+      <div class="step"><div class="sn">2</div><span>Quantum SWAP-test circuit computes pairwise image similarity</span></div>
+      <div class="step"><div class="sn">3</div><span>Greedy ordering finds the optimal narrative sequence</span></div>
+      <div class="step"><div class="sn">4</div><span>BLIP captions each image in the ordered sequence</span></div>
+      <div class="step"><div class="sn">5</div><span>GPT-2 weaves captions into a flowing story</span></div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="dz" id="dz">
+      <input type="file" id="fi" accept="image/*" multiple>
+      <svg class="dz-ico" width="38" height="38" viewBox="0 0 38 38" fill="none">
+        <rect x="3" y="7" width="32" height="24" rx="2" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="13" cy="15" r="3" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M3 25l8-7 6 5 6-5 12 8" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+      <div class="dz-txt"><b>Drop images here</b><br>or click to browse<br><span style="font-size:.62rem;opacity:.45">JPG PNG WEBP · 2–6 images · max 10 MB each</span></div>
+    </div>
+
+    <div id="grid"></div>
+
+    <div class="cbar">
+      <span id="clabel" style="color:#3a3630">No images selected</span>
+      <div class="dots">
+        <div class="dot" id="d0"></div><div class="dot" id="d1"></div>
+        <div class="dot" id="d2"></div><div class="dot" id="d3"></div>
+      </div>
+    </div>
+
+    <div class="q-row">
+      <div class="q-label">
+        <b>Quantum ordering</b><br>
+        <span style="font-size:.65rem">SWAP-test circuit via PennyLane</span>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="qtoggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div id="err"></div>
+
+    <button id="btn" disabled onclick="go()">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+        <path d="M6.5 1v11M1 6.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      Generate Story
+    </button>
+
+    <div id="prog">
+      <div class="plabel" id="plabel">Initialising...</div>
+      <div class="pbar"><div class="pfill" id="pfill"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const dz=document.getElementById('dz'),fi=document.getElementById('fi');
+const grid=document.getElementById('grid'),btn=document.getElementById('btn');
+const clabel=document.getElementById('clabel'),errEl=document.getElementById('err');
+const prog=document.getElementById('prog'),pfill=document.getElementById('pfill');
+const plabel=document.getElementById('plabel');
+let files=[];
+
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');add([...e.dataTransfer.files])});
+fi.addEventListener('change',()=>{add([...fi.files]);fi.value=''});
+
+function add(nf){
+  const imgs=nf.filter(f=>f.type.startsWith('image/'));
+  files=[...files,...imgs].slice(0,6);
+  render();
+}
+function rem(i){files.splice(i,1);render()}
+function render(){
+  grid.innerHTML='';
+  files.forEach((f,i)=>{
+    const url=URL.createObjectURL(f);
+    const d=document.createElement('div');
+    d.className='pv';
+    d.innerHTML=`<img src="${url}"><button class="x" onclick="rem(${i})">✕</button><span class="n">${i+1}</span>`;
+    grid.appendChild(d);
+  });
+  const n=files.length;
+  clabel.textContent=n?`${n} image${n>1?'s':''} selected`:'No images selected';
+  [0,1,2,3].forEach(i=>document.getElementById('d'+i).classList.toggle('on',i<n));
+  btn.disabled=n<2;
+  errEl.style.display='none';
+}
+
+const STAGES=[
+  [0,12,'Extracting ViT features...'],
+  [12,35,'Running quantum SWAP-test circuit...'],
+  [35,55,'Generating BLIP captions...'],
+  [55,80,'Writing scene descriptions...'],
+  [80,95,'Composing narrative...'],
+  [95,99,'Finishing...'],
+];
+let pct=0,si=0,piv=null;
+function startProg(){
+  si=0;pct=0;prog.style.display='flex';pfill.style.width='0%';
+  piv=setInterval(()=>{
+    const[,to,lbl]=STAGES[si]||[0,99,'Almost done...'];
+    if(pct<to){pct=Math.min(pct+.35,to);pfill.style.width=pct+'%';plabel.textContent=lbl}
+    else if(si<STAGES.length-1)si++;
+  },100);
+}
+function endProg(){clearInterval(piv);pfill.style.width='100%';setTimeout(()=>prog.style.display='none',600)}
+
+async function go(){
+  if(files.length<2)return;
+  errEl.style.display='none';
+  btn.disabled=true;
+  startProg();
+  const fd=new FormData();
+  files.forEach(f=>fd.append('images',f));
+  fd.append('use_quantum',document.getElementById('qtoggle').checked?'true':'false');
+  try{
+    const res=await fetch('/generate',{method:'POST',body:fd});
+    const data=await res.json();
+    if(!res.ok||data.error)throw new Error(data.error||'Server error');
+    endProg();
+    sessionStorage.setItem('vsr',JSON.stringify(data));
+    window.location.href='/result';
+  }catch(e){
+    endProg();
+    errEl.textContent=e.message||'Something went wrong.';
+    errEl.style.display='block';
+    btn.disabled=false;
+  }
+}
+</script>
+</body>
+</html>
